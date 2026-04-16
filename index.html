@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SalaryIQ | AI Salary Predictor</title>
+    <meta name="description" content="Predict your market salary using AI & Machine Learning based on your skills, experience and job role.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ===== LOADING SCREEN ===== -->
+    <div id="loader-screen">
+        <canvas id="loader-canvas"></canvas>
+        <div class="loader-content">
+            <div class="loader-logo">
+                <div class="logo-rings">
+                    <div class="ring ring-1"></div>
+                    <div class="ring ring-2"></div>
+                    <div class="ring ring-3"></div>
+                    <div class="ring-icon"><i class="fa-solid fa-brain"></i></div>
+                </div>
+            </div>
+            <h1 class="loader-title">Salary<span>IQ</span></h1>
+            <p class="loader-sub">AI-Powered Salary Intelligence</p>
+            <div class="loader-bar-wrap">
+                <div class="loader-bar"></div>
+            </div>
+            <p class="loader-pct" id="loader-pct">0%</p>
+        </div>
+    </div>
+
+    <!-- ===== MAIN APP ===== -->
+    <div id="main-app" class="hidden">
+        <canvas id="bg-canvas"></canvas>
+
+        <!-- Top Nav -->
+        <nav class="navbar">
+            <div class="nav-logo"><i class="fa-solid fa-brain"></i> Salary<span>IQ</span></div>
+            <div class="nav-tag">AI &amp; ML Powered</div>
+        </nav>
+
+        <!-- Hero tagline -->
+        <div class="hero-strip">
+            <p>Unlock your true market value — powered by <span>real data</span> &amp; <span>machine learning</span></p>
+        </div>
+
+        <!-- Two-column layout -->
+        <div class="app-layout">
+
+            <!-- LEFT: Inputs Panel -->
+            <div class="panel panel-left">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-sliders"></i> Your Profile</h2>
+                    <p>Fill in your details to get an AI-powered salary estimate</p>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name"><i class="fa-solid fa-user"></i> Full Name</label>
+                        <input type="text" id="name" placeholder="e.g. Kapish Verma">
+                    </div>
+                    <div class="form-group">
+                        <label for="age"><i class="fa-solid fa-calendar-days"></i> Age</label>
+                        <input type="number" id="age" min="18" max="70" placeholder="e.g. 25">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="exp"><i class="fa-solid fa-clock-rotate-left"></i> Experience (Years)</label>
+                    <input type="number" id="exp" min="0" step="0.5" placeholder="e.g. 4">
+                </div>
+
+                <div class="form-group">
+                    <label for="role"><i class="fa-solid fa-user-tie"></i> Job Role</label>
+                    <input type="text" id="role" list="roles-list" placeholder="e.g. Data Scientist">
+                    <datalist id="roles-list">
+                        <option value="Data Scientist">
+                        <option value="Data Analyst">
+                        <option value="Machine Learning Engineer">
+                        <option value="Frontend Developer">
+                        <option value="Full Stack Developer">
+                        <option value="Backend Developer">
+                        <option value="DevOps Engineer">
+                        <option value="Cloud Engineer">
+                        <option value="Product Manager">
+                        <option value="UI/UX Designer">
+                        <option value="Business Analyst">
+                        <option value="Software Developer">
+                        <option value="Cyber Security Analyst">
+                        <option value="Data Engineer">
+                    </datalist>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="work-mode"><i class="fa-solid fa-laptop-house"></i> Work Mode</label>
+                        <select id="work-mode">
+                            <option value="" disabled selected>Select mode</option>
+                            <option value="Remote">Remote</option>
+                            <option value="On-Site">On-Site</option>
+                            <option value="Hybrid">Hybrid</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="location"><i class="fa-solid fa-location-dot"></i> Target City</label>
+                        <input type="text" id="location" placeholder="e.g. Bangalore">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="skills"><i class="fa-solid fa-code"></i> Skills <span class="label-hint">(comma separated)</span></label>
+                    <input type="text" id="skills" placeholder="e.g. Python, SQL, React, AWS">
+                </div>
+
+                <button onclick="predict()" id="predict-btn">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Predict My Salary</span>
+                </button>
+            </div>
+
+            <!-- RIGHT: Output Panel -->
+            <div class="panel panel-right">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-chart-line"></i> AI Prediction</h2>
+                    <p>Your personalised salary estimate will appear here</p>
+                </div>
+
+                <div id="idle-state" class="output-state">
+                    <div class="idle-graphic">
+                        <div class="pulse-ring"></div>
+                        <div class="pulse-ring delay-1"></div>
+                        <div class="pulse-ring delay-2"></div>
+                        <i class="fa-solid fa-brain idle-icon"></i>
+                    </div>
+                    <p class="idle-text">Fill in your profile on the left and hit <strong>Predict</strong> to see your estimated market salary.</p>
+                </div>
+
+                <div id="loading-state" class="output-state hidden">
+                    <div class="analyzing-anim">
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                        <div class="bar"></div><div class="bar"></div>
+                    </div>
+                    <p class="loading-label">Analyzing your profile...</p>
+                </div>
+
+                <div id="result-state" class="output-state hidden">
+                    <div class="result-greeting" id="result-greeting">Hi there!</div>
+                    <div class="salary-display">
+                        <div class="salary-label">Estimated Annual Package</div>
+                        <div class="salary-value" id="salary-value">--</div>
+                        <div class="salary-unit">Lakhs Per Annum</div>
+                    </div>
+                    <div class="result-meta" id="result-meta"></div>
+                    <button class="reset-btn" onclick="resetForm()">
+                        <i class="fa-solid fa-rotate-left"></i> Predict Again
+                    </button>
+                </div>
+
+                <div id="error-state" class="output-state hidden">
+                    <div class="error-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <p class="error-text" id="error-text">Could not connect to the prediction server. Make sure Flask is running on port 5000.</p>
+                    <button class="reset-btn" onclick="resetForm()">
+                        <i class="fa-solid fa-rotate-left"></i> Try Again
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="site-footer">
+            <div class="footer-inner">
+
+                <!-- Brand col -->
+                <div class="footer-col footer-brand">
+                    <div class="footer-logo"><i class="fa-solid fa-brain"></i> Salary<span>IQ</span></div>
+                    <p class="footer-desc">
+                        SalaryIQ harnesses the power of machine learning to give you real, data-driven salary insights.
+                        Know your worth — negotiate smarter, grow faster.
+                    </p>
+                    <div class="social-links">
+                        <a href="https://www.linkedin.com/in/kapish-verma-287b33304/" target="_blank" rel="noopener" class="social-btn linkedin" title="LinkedIn">
+                            <i class="fa-brands fa-linkedin-in"></i>
+                        </a>
+                        <a href="https://www.instagram.com/printf.kampy/" target="_blank" rel="noopener" class="social-btn instagram" title="Instagram">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="https://x.com/KapishVerm26" target="_blank" rel="noopener" class="social-btn twitter" title="X (Twitter)">
+                            <i class="fa-brands fa-x-twitter"></i>
+                        </a>
+                        <a href="mailto:kapishverma26@gmail.com" class="social-btn gmail" title="Gmail">
+                            <i class="fa-solid fa-envelope"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick links col -->
+                <div class="footer-col">
+                    <h4 class="footer-col-title">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#" onclick="scrollToTop()"><i class="fa-solid fa-house"></i> Home</a></li>
+                        <li><a href="#" onclick="scrollToPredictor()"><i class="fa-solid fa-wand-magic-sparkles"></i> Predictor</a></li>
+                        <li><a href="#" onclick="openModal('privacy-modal')"><i class="fa-solid fa-shield-halved"></i> Privacy Policy</a></li>
+                        <li><a href="#" onclick="openModal('terms-modal')"><i class="fa-solid fa-file-contract"></i> Terms &amp; Conditions</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact col -->
+                <div class="footer-col">
+                    <h4 class="footer-col-title">Get In Touch</h4>
+                    <ul class="footer-links">
+                        <li>
+                            <a href="mailto:kapishverma26@gmail.com">
+                                <i class="fa-solid fa-envelope"></i> kapishverma26@gmail.com
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.linkedin.com/in/kapish-verma-287b33304/" target="_blank" rel="noopener">
+                                <i class="fa-brands fa-linkedin-in"></i> linkedin.com/in/kapish-verma
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://x.com/KapishVerm26" target="_blank" rel="noopener">
+                                <i class="fa-brands fa-x-twitter"></i> @KapishVerm26
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.instagram.com/printf.kampy/" target="_blank" rel="noopener">
+                                <i class="fa-brands fa-instagram"></i> @printf.kampy
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Footer bottom bar -->
+            <div class="footer-bottom">
+                <p>&copy; 2025 SalaryIQ. All rights reserved. Built with <i class="fa-solid fa-heart" style="color:#ff007a"></i> &amp; AI.</p>
+                <div class="footer-legal">
+                    <a href="#" onclick="openModal('privacy-modal')">Privacy Policy</a>
+                    <span class="sep">·</span>
+                    <a href="#" onclick="openModal('terms-modal')">Terms &amp; Conditions</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===== PRIVACY POLICY MODAL ===== -->
+    <div id="privacy-modal" class="modal-overlay" onclick="closeModalOutside(event,'privacy-modal')">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('privacy-modal')"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h2>Privacy Policy</h2>
+                <p>Last updated: April 2025</p>
+            </div>
+            <div class="modal-body">
+                <h3>1. Information We Collect</h3>
+                <p>SalaryIQ collects only the information you voluntarily provide in the prediction form, including your name, age, job role, experience, work mode, target city, and skills. We do not collect any personally identifiable financial information.</p>
+
+                <h3>2. How We Use Your Data</h3>
+                <p>The data you enter is used solely to generate a salary prediction through our machine learning model. We do not store, share, sell, or transfer your data to any third parties. All processing happens locally via the API on your machine.</p>
+
+                <h3>3. Cookies &amp; Tracking</h3>
+                <p>SalaryIQ does not use cookies, analytics trackers, or any third-party tracking software. Your session data is not stored between visits.</p>
+
+                <h3>4. Third-Party Services</h3>
+                <p>We use Google Fonts and FontAwesome for visual presentation. These are loaded via CDN and are subject to their own privacy policies. No personal data is transmitted to these services.</p>
+
+                <h3>5. Data Security</h3>
+                <p>Since no user data is persisted, stored, or transmitted externally, your privacy is inherently protected. The predictions are generated locally and displayed in your browser.</p>
+
+                <h3>6. Changes to This Policy</h3>
+                <p>We may update this Privacy Policy from time to time. Any changes will be reflected on this page with an updated revision date.</p>
+
+                <h3>7. Contact</h3>
+                <p>For any privacy-related concerns, contact us at <a href="mailto:kapishverma26@gmail.com">kapishverma26@gmail.com</a>.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TERMS & CONDITIONS MODAL ===== -->
+    <div id="terms-modal" class="modal-overlay" onclick="closeModalOutside(event,'terms-modal')">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('terms-modal')"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header">
+                <i class="fa-solid fa-file-contract"></i>
+                <h2>Terms &amp; Conditions</h2>
+                <p>Last updated: April 2025</p>
+            </div>
+            <div class="modal-body">
+                <h3>1. Acceptance of Terms</h3>
+                <p>By accessing or using SalaryIQ, you agree to be bound by these Terms and Conditions. If you do not agree, please do not use this application.</p>
+
+                <h3>2. Nature of the Service</h3>
+                <p>SalaryIQ is an AI/ML-powered salary estimation tool. All predictions are generated by a machine learning model trained on aggregated datasets and are provided for informational purposes only. They do not constitute professional financial or career advice.</p>
+
+                <h3>3. Accuracy Disclaimer</h3>
+                <p>Salary predictions are estimates based on statistical models. Actual salaries may vary significantly depending on company, location, experience, negotiation, and market conditions. SalaryIQ does not guarantee the accuracy or completeness of any prediction.</p>
+
+                <h3>4. Intellectual Property</h3>
+                <p>All content, design, code, and branding of SalaryIQ are the intellectual property of Kapish Verma. Unauthorised reproduction or distribution is prohibited.</p>
+
+                <h3>5. Limitation of Liability</h3>
+                <p>SalaryIQ and its creator shall not be held liable for any direct, indirect, incidental, or consequential damages arising from the use or inability to use this application, including reliance on any salary predictions.</p>
+
+                <h3>6. Modifications</h3>
+                <p>We reserve the right to modify these Terms at any time. Continued use of the application constitutes acceptance of the updated Terms.</p>
+
+                <h3>7. Governing Law</h3>
+                <p>These Terms are governed by the laws of India. Any disputes shall be subject to the jurisdiction of the courts of India.</p>
+
+                <h3>8. Contact</h3>
+                <p>For any questions regarding these Terms, contact <a href="mailto:kapishverma26@gmail.com">kapishverma26@gmail.com</a>.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
